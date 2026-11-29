@@ -63,6 +63,9 @@ def iter_files(include_tests: bool):
             continue
         if not include_tests and "tests" in path.parts:
             continue
+        # cookies / .env 本身就是凭证文件，不读取、不输出。
+        if path.name.lower().startswith("cookies") or path.name.lower() in (".env", ".env.local"):
+            continue
         if path.suffix.lower() in BINARY_SUFFIXES:
             continue
         if path.suffix.lower() not in TEXT_SUFFIXES and path.name not in (".gitignore", ".env.example"):
