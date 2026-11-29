@@ -1,0 +1,57 @@
+# BiliKB Agent（哔知库）配置文件
+# 安全要求：这里只写“环境变量名”，绝不写 API Key / Workspace ID 的具体值。
+# 凭证请通过系统环境变量 DASHSCOPE_API_KEY、WORKSPACE_ID 注入。
+
+app:
+  data_dir: "./data"
+  db_path: "./data/knowledge.db"
+  log_dir: "./data/logs"
+  log_level: "INFO"
+  # sync：PC 端直接处理；queue：先入队，由 worker 后台处理
+  ingest_mode: "sync"
+
+bilibili:
+  prefer_subtitle_lang: ["zh-Hans", "zh-CN", "ai-zh"]
+  audio_download_dir: "./data/audio"
+  # 可选：Netscape 格式 cookies.txt。B 站字幕接口通常要求登录后才能看到字幕。
+  cookies_file: "./data/cookies.txt"
+  max_pages: 50
+  min_subtitle_chars_per_sec: 1.2
+  max_subtitle_chars_per_sec: 8.0
+
+asr:
+  provider: "aliyun_paraformer"
+  model: "paraformer-v2"
+  api_key_env: "DASHSCOPE_API_KEY"
+  workspace_id_env: "WORKSPACE_ID"
+  region: "cn-beijing"
+  audio_download_dir: "./data/audio"
+  language_hints: ["zh", "en"]
+  upload_timeout_sec: 300
+  poll_interval_sec: 5
+  max_poll_sec: 3600
+  upload_retries: 2
+  base_url: "https://dashscope.aliyuncs.com"
+
+llm:
+  provider: "dashscope"
+  model: "qwen-plus"
+  api_key_env: "DASHSCOPE_API_KEY"
+  workspace_id_env: "WORKSPACE_ID"
+  base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+  summary_max_chars: 400
+  outline_max_depth: 2
+  qa_top_k: 5
+  timeout_sec: 120
+  max_input_chars: 60000
+  temperature: 0.3
+  max_retries: 3
+
+wechat:
+  enabled: true
+  segment_max_chars: 1800
+  notify_on_task_complete: true
+  # 留空则读取 DSH_WEB_URL；DSH-IM 主动投递接口复用 DSH Host 的 Web 端口。
+  delivery_base_url: ""
+  bot_id_env: "DSH_IM_BOT_ID"
+  target_id_env: "DSH_IM_TARGET_ID"
