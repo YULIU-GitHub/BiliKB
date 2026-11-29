@@ -7,6 +7,8 @@
 - PC 端（CLI / 交互式对话）与微信端共享同一套意图识别、检索与回答逻辑。
 - 微信只通过已安装的 **DSH-IM** 插件接入，不实现任何非官方微信协议。
 
+> 源码仓库：[YULIU-GitHub/BiliKB](https://github.com/YULIU-GitHub/BiliKB)（私有）
+
 ---
 
 ## 1. 能力概览
@@ -105,7 +107,10 @@ BiliKB/
 ## 5. 安装
 
 ```powershell
-cd "D:\DeepSeek工作区\BiliKB"
+# 如果从 GitHub 克隆（私有仓库需要先登录 GitHub）
+git clone https://github.com/YULIU-GitHub/BiliKB.git
+cd BiliKB
+
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
