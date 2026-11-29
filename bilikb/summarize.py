@@ -69,7 +69,7 @@ class Summarizer:
             raise SummaryError("没有可总结的文本（字幕/转写为空），已跳过入库")
         messages = self.build_messages(meta, page, transcript)
         try:
-            payload = self.llm.chat_json(messages, max_tokens=2600)
+            payload = self.llm.chat_json(messages, max_tokens=5000)
         except Exception as exc:
             raise SummaryError(f"生成课程总结失败：{exc}")
 
