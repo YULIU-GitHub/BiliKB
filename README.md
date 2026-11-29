@@ -450,7 +450,7 @@ M2 真实联调可单独运行：
 - 异常信息统一 `REDACTOR.redact()`；
 - `requirements`/`config` 中无具体值；
 - `.gitignore` 覆盖 `data/`、`*.db`、`cookies.txt`、`.env`；
-- 本地 Git 仓库已初始化并提交 46 个受控文件；`git grep` 扫描不到 API Key 模式，`data/`、`cookies.txt`、`.venv` 均未被跟踪。
+- 本地 Git 仓库已初始化并提交 47 个受控文件；`git grep` 扫描不到 API Key 模式，`data/`、`cookies.txt`、`.venv` 均未被跟踪。
 
 ---
 
