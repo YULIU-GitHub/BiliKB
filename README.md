@@ -18,7 +18,7 @@
 | M3 | 生成 200–400 字课程简介 + 两级知识大纲（含时间戳/分 P） |
 | M4 | SQLite 课程表、问答日志、FTS5 索引、Top-K 检索、带出处回答 |
 | M5 | DSH-IM 个人微信入口、1800 字符分段、任务完成/失败通知 |
-| M6 | PC 端 `ask` / `chat` / `list` / `search` / `status` / `worker` |
+| M6 | PC 端：PySide6 桌面 UI（仪表盘/入库/课程库/问答/任务/设置）+ CLI `ask` / `chat` / `list` / `search` / `status` / `worker` |
 
 ---
 
@@ -66,14 +66,22 @@ BiliKB/
 │  ├─ wechat.py             # M5 DSH-IM 主动投递 + 分段
 │  ├─ security.py           # 凭证读取、脱敏、日志
 │  ├─ config.py
-│  └─ ...
+│  ├─ exporter.py          # 课程 Markdown 导出（CLI/UI 共用）
+│  ├─ ui_service.py        # UI 服务层 Facade
+│  └─ ui/                  # PySide6 桌面界面（6 个页面 + 组件 + 线程）
+├─ run_ui.py                # PC 端 UI 启动脚本
+├─ requirements-ui.txt      # PySide6 / markdown
+├─ docs/
+│  ├─ DEMO.md
+│  ├─ UI.md
+│  └─ assets/               # UI 截图
 ├─ scripts/
 │  ├─ check_env.py
 │  ├─ paraformer_smoke.py   # M2 真实联调
 │  ├─ bilibili_probe.py     # B站链路探测
 │  ├─ security_scan.py      # 凭证泄漏扫描
 │  └─ set_env.ps1           # 安全设置用户环境变量
-├─ tests/                   # 96 项离线测试
+├─ tests/                   # 109 项离线测试（含 UI 服务层/冒烟）
 ├─ data/                    # 数据库、音频、日志（已 gitignore）
 └─ AGENTS.md                # 给 DSH/微信会话的项目说明
 ```
@@ -99,6 +107,12 @@ python -m venv .venv
 ```
 
 依赖：`requests`、`PyYAML`、`yt-dlp`、`dashscope`、`jieba`。`dashscope` 用于环境校验/兼容，实际转写走本文实现的显式两步 HTTP 流程。
+
+PC 端桌面 UI 依赖单独安装，避免污染 CLI 环境：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-ui.txt
+```
 
 ---
 
@@ -211,6 +225,12 @@ wechat:
   delivery_base_url: ""       # 留空读取 DSH_WEB_URL
   bot_id_env: "DSH_IM_BOT_ID"
   target_id_env: "DSH_IM_TARGET_ID"
+
+ui:
+  page_size: 50
+  task_auto_refresh_sec: 5
+  theme: "light"
+  remember_last_page: true
 ```
 
 - 相对路径按 `config.yaml` 所在目录解析。
@@ -301,6 +321,33 @@ bilibili:
 .\.venv\Scripts\python.exe -m bilikb export BV1xxxxxxxxx
 # 默认输出 data/exports/<课程ID>.md
 ```
+
+### 8.7 PC 端桌面 UI（PySide6）
+
+无需 PowerShell，双击/命令行启动桌面窗口：
+
+```powershell
+cd "D:\DeepSeek工作区\BiliKB"
+.\.venv\Scripts\python.exe -m pip install -r requirements-ui.txt
+.\.venv\Scripts\python.exe run_ui.py
+# 或指定配置
+.\.venv\Scripts\python.exe run_ui.py --config .\config.yaml
+```
+
+界面包含六个页面：
+
+| 页面 | 功能 |
+|---|---|
+| 仪表盘 | 课程/字数统计、最近课程、最近任务、快捷入口 |
+| 入库 | 粘贴链接、解析分 P、字幕状态、同步/队列入库、实时进度与结果卡片 |
+| 课程库 | FTS 搜索、来源筛选、排序、分页、简介/大纲/转写/元数据、导出/删除 |
+| 问答 | 聊天式提问、Markdown、时间戳跳转、引用课程卡片、历史记录 |
+| 任务中心 | 队列状态、自动刷新、失败原因、重试、取消、立即处理 |
+| 设置 | 环境变量状态（只读）、配置编辑与校验、目录、安全扫描、微信测试 |
+
+UI 与 CLI、微信端共享同一 SQLite 与同一服务逻辑；UI 不直接拼 SQL/发 HTTP，统一调用 `bilikb/ui_service.py`。完整截图、快捷键与验收记录见 [docs/UI.md](docs/UI.md)。
+
+关闭窗口时如果有同步入库仍在运行，会弹出“等待完成 / 强制退出 / 取消”确认。
 
 ---
 
@@ -450,7 +497,7 @@ M2 真实联调可单独运行：
 - 异常信息统一 `REDACTOR.redact()`；
 - `requirements`/`config` 中无具体值；
 - `.gitignore` 覆盖 `data/`、`*.db`、`cookies.txt`、`.env`；
-- 本地 Git 仓库已初始化并提交 47 个受控文件；`git grep` 扫描不到 API Key 模式，`data/`、`cookies.txt`、`.venv` 均未被跟踪。
+- 本地 Git 仓库已初始化并提交 82 个受控文件；`git grep` 扫描不到 API Key 模式，`data/`、`cookies.txt`、`.venv` 均未被跟踪。
 
 ---
 
@@ -460,7 +507,7 @@ M2 真实联调可单独运行：
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-当前离线测试 **96 项全部通过**（另有 2 项真实网络/百炼集成测试默认跳过），覆盖：
+当前离线测试 **109 项全部通过**（另有 2 项真实网络/百炼集成测试默认跳过），覆盖：
 
 - 配置/凭证缺失/脱敏/日志过滤/内联密钥拒绝；
 - FTS5 中文检索、Top-K、更新/删除、任务队列；
@@ -472,6 +519,8 @@ M2 真实联调可单独运行：
 - 1800 字符分段、DSH-IM 投递成功/失败/未配置；
 - 字幕路径、音频路径、失败不落库、worker 成功/失败；
 - PC/微信共享意图识别；
+- UI 服务层：课程库分页/详情/导出、解析预览、同步进度、队列 `?p=N`、任务取消/重试、本地问答；
+- UI 冒烟：六页面导航、课程详情、问答历史、Markdown/时间戳渲染；
 - CLI 环境检查缺变量时退出码 2 且不泄露值。
 
 真实网络/百炼联调需凭证，可运行：

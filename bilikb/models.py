@@ -267,3 +267,10 @@ class SubtitleResult:
     @property
     def found(self) -> bool:
         return self.transcript is not None and bool((self.transcript.text or "").strip())
+
+
+@dataclass
+class SubtitleProbe:
+    status: str  # official | ai | none | login_required
+    language: str = ""
+    reason: str = ""

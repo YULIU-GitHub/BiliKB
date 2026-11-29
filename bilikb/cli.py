@@ -15,6 +15,7 @@ from .bilibili import BilibiliClient, parse_bilibili_url
 from .config import Config, credential_env_names, load_config
 from .db import Database
 from .errors import BiliKBError, ConfigError, MissingCredentialError
+from .exporter import export_course
 from .llm import LLMClient
 from .pipeline import IngestService, format_ingest_summary
 from .qa import QAService
@@ -356,31 +357,8 @@ def cmd_export(config: Config, args) -> int:
     if not course:
         print(f"找不到课程：{args.course_id}", file=sys.stderr)
         return 4
-    markdown = [
-        f"# {course.title}",
-        "",
-        f"- BV/分P：{course.bvid}" + (f" / P{course.page}" if course.page > 1 else ""),
-        f"- UP 主：{course.uploader}",
-        f"- 时长：{format_duration(course.duration_sec)}",
-        f"- 来源：{course.source_url}",
-        f"- 文本来源：{course.transcript_source}",
-        "",
-        "## 课程简介",
-        "",
-        course.summary,
-        "",
-        "## 知识大纲",
-        "",
-        course.outline_text() or "（无）",
-        "",
-        "## 转写全文",
-        "",
-        course.transcript_text,
-        "",
-    ]
     output = Path(args.output) if args.output else Path(config.app.data_dir) / "exports" / f"{course.id}.md"
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text("\n".join(markdown), encoding="utf-8")
+    export_course(course, Path(config.app.data_dir) / "exports", output)
     print(f"已导出：{output}")
     return 0
 

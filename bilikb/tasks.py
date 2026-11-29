@@ -175,6 +175,7 @@ def format_task_list(tasks: List[TaskRecord]) -> str:
         "running": "🔄 处理中",
         "succeeded": "✅ 已完成",
         "failed": "❌ 失败",
+        "canceled": "⛔ 已取消",
     }
     lines = [f"共 {len(tasks)} 个任务："]
     for task in tasks:

@@ -69,6 +69,12 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "bot_id_env": "DSH_IM_BOT_ID",
         "target_id_env": "DSH_IM_TARGET_ID",
     },
+    "ui": {
+        "page_size": 50,
+        "task_auto_refresh_sec": 5,
+        "theme": "light",
+        "remember_last_page": True,
+    },
 }
 
 
@@ -235,6 +241,7 @@ class Config:
         self.app.data_dir.mkdir(parents=True, exist_ok=True)
         self.app.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.app.log_dir.mkdir(parents=True, exist_ok=True)
+        (Path(self.app.data_dir) / "exports").mkdir(parents=True, exist_ok=True)
         self.bilibili.audio_download_dir.mkdir(parents=True, exist_ok=True)
 
 

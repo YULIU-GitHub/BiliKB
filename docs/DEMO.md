@@ -169,7 +169,7 @@
 输出：
 
 ```text
-已扫描 49 个文本文件（跳过 .venv/.git/音频/数据库/cookies）。
+已扫描项目文本文件（跳过 .venv/.git/音频/数据库/cookies）。
 未发现明文凭证：配置、源码、文档、日志中均无 API Key / Workspace ID。
 ```
 
@@ -177,7 +177,7 @@
 
 - SQLite 字节级搜索：未发现 `DASHSCOPE_API_KEY` / `WORKSPACE_ID` 值；
 - 日志无 Key；启动/报错只打印变量名；
-- Git 已初始化，47 个受控文件；`data/`、`cookies.txt`、`.venv/` 均未跟踪；
+- Git 已初始化，82 个受控文件；`data/`、`cookies.txt`、`.venv/` 均未跟踪；
 - `git grep` 未发现 `sk-...` / `LTAI...` 模式；
 - 移除环境变量后 `ask` 退出码 2，提示缺少 `DASHSCOPE_API_KEY`、`WORKSPACE_ID`，不回显值。
 

@@ -55,3 +55,9 @@ wechat:
   delivery_base_url: ""
   bot_id_env: "DSH_IM_BOT_ID"
   target_id_env: "DSH_IM_TARGET_ID"
+
+ui:
+  page_size: 50
+  task_auto_refresh_sec: 5
+  theme: "light"
+  remember_last_page: true

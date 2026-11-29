@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, urlencode, urlparse
 import requests
 
 from .errors import AudioDownloadError, BilibiliError, ConfigError, SubtitleError, UnsupportedUrlError
-from .models import PageInfo, SubtitleResult, Transcript, VideoMeta
+from .models import PageInfo, SubtitleProbe, SubtitleResult, Transcript, VideoMeta
 from .security import REDACTOR
 from .subtitles import decode_subtitle_bytes, parse_subtitle
 from .utils import format_duration
@@ -332,16 +332,15 @@ class BilibiliClient:
         signed["w_rid"] = hashlib.md5((query + mixin).encode("utf-8")).hexdigest()
         return signed
 
-    def _fetch_subtitles_api(self, meta: VideoMeta, page: PageInfo) -> SubtitleResult:
-        """B 站字幕接口：/x/player/v2，登录后可见官方/AI 字幕。
-
-        该接口会间歇性只返回 ai-zh，或官方字幕缺 URL；因此重试几次并优先官方字幕。
-        """
+    def _fetch_subtitle_items(
+        self, meta: VideoMeta, page: PageInfo, *, attempts: int = 3
+    ) -> Tuple[List[Dict[str, Any]], bool, str]:
+        """返回字幕 track 列表、是否需要登录、失败原因。不下载字幕正文。"""
         self._load_cookies()
         items: List[Dict[str, Any]] = []
         login_required = False
         last_error = ""
-        for attempt in range(3):
+        for _attempt in range(max(1, attempts)):
             signed = self._wbi_signed_params({"bvid": meta.bvid, "cid": page.cid})
             endpoint = (
                 "https://api.bilibili.com/x/player/wbi/v2"
@@ -374,12 +373,34 @@ class BilibiliClient:
             data = payload.get("data") or {}
             login_required = login_required or bool(data.get("need_login_subtitle"))
             subtitle = data.get("subtitle") or {}
-            items.extend(subtitle.get("subtitles") or [])
+            batch = subtitle.get("subtitles") or []
+            items.extend(batch)
             if any(
                 self._is_official_track(item) and (item.get("subtitle_url") or item.get("url"))
-                for item in subtitle.get("subtitles") or []
+                for item in batch
             ):
                 break
+        return items, login_required, last_error
+
+    def probe_subtitle(self, meta: VideoMeta, page: PageInfo) -> SubtitleProbe:
+        """轻量探测字幕状态，供 UI 解析预览使用（不下载正文）。"""
+        items, login_required, reason = self._fetch_subtitle_items(meta, page, attempts=1)
+        usable = [item for item in items if item.get("subtitle_url") or item.get("url")]
+        official = [item for item in usable if self._is_official_track(item)]
+        ai = [item for item in usable if str(item.get("lan") or "").lower().startswith("ai-")]
+        if official:
+            language = self._choose_language([str(item.get("lan") or "") for item in official]) or ""
+            return SubtitleProbe("official", language, "")
+        if ai:
+            language = self._choose_language([str(item.get("lan") or "") for item in ai]) or ""
+            return SubtitleProbe("ai", language, "")
+        if login_required:
+            return SubtitleProbe("login_required", "", "需要登录 cookies")
+        return SubtitleProbe("none", "", reason or "无可用字幕")
+
+    def _fetch_subtitles_api(self, meta: VideoMeta, page: PageInfo) -> SubtitleResult:
+        """B 站字幕接口：/x/player/wbi/v2，登录后可见官方/AI 字幕。"""
+        items, login_required, last_error = self._fetch_subtitle_items(meta, page, attempts=3)
         if not items:
             if login_required:
                 return SubtitleResult(reason="字幕需要登录（请配置 bilibili.cookies_file）", login_required=True)

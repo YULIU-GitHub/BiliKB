@@ -90,6 +90,7 @@ class Database:
         try:
             connection.execute("PRAGMA journal_mode=WAL")
             connection.execute("PRAGMA synchronous=NORMAL")
+            connection.execute("PRAGMA busy_timeout=5000")
             connection.execute("PRAGMA foreign_keys=ON")
             yield connection
         finally:
@@ -206,10 +207,69 @@ class Database:
             raise DatabaseError(f"读取课程列表失败：{exc}")
         return [course_from_row(row) for row in rows]
 
-    def count_courses(self) -> int:
+    def count_courses(self, source: str = "") -> int:
         with self.connect() as connection:
-            row = connection.execute("SELECT COUNT(*) AS n FROM courses").fetchone()
+            if source and source not in ("all", ""):
+                row = connection.execute(
+                    "SELECT COUNT(*) AS n FROM courses WHERE transcript_source = ?", (source,)
+                ).fetchone()
+            else:
+                row = connection.execute("SELECT COUNT(*) AS n FROM courses").fetchone()
         return int(row["n"]) if row else 0
+
+    def query_courses(
+        self,
+        query: str = "",
+        source: str = "all",
+        sort: str = "created_desc",
+        limit: int = 50,
+        offset: int = 0,
+    ) -> Tuple[List[Course], int]:
+        """课程库分页查询：空查询走 SQL，有查询走 FTS + 过滤。"""
+        limit = max(1, int(limit))
+        offset = max(0, int(offset))
+        order_map = {
+            "created_desc": "created_at DESC, title ASC",
+            "created_asc": "created_at ASC, title ASC",
+            "title": "title ASC",
+            "duration_desc": "duration_sec DESC",
+        }
+        order = order_map.get(sort, order_map["created_desc"])
+        if not (query or "").strip():
+            where = ""
+            params: List[Any] = []
+            if source and source not in ("all", ""):
+                where = "WHERE transcript_source = ?"
+                params.append(source)
+            try:
+                with self.connect() as connection:
+                    total_row = connection.execute(
+                        f"SELECT COUNT(*) AS n FROM courses {where}", params
+                    ).fetchone()
+                    rows = connection.execute(
+                        f"SELECT * FROM courses {where} ORDER BY {order} LIMIT ? OFFSET ?",
+                        params + [limit, offset],
+                    ).fetchall()
+            except sqlite3.Error as exc:
+                raise DatabaseError(f"查询课程失败：{exc}")
+            total = int(total_row["n"]) if total_row else 0
+            return [course_from_row(row) for row in rows], total
+
+        # FTS 召回后再过滤/分页；个人知识库规模足够。
+        hits = self.search_courses(query, top_k=max(limit + offset, 200))
+        courses = [hit.course for hit in hits]
+        if source and source not in ("all", ""):
+            courses = [course for course in courses if course.transcript_source == source]
+        if sort == "title":
+            courses.sort(key=lambda item: item.title)
+        elif sort == "duration_desc":
+            courses.sort(key=lambda item: item.duration_sec, reverse=True)
+        elif sort == "created_asc":
+            courses.sort(key=lambda item: item.created_at)
+        else:
+            courses.sort(key=lambda item: item.created_at, reverse=True)
+        total = len(courses)
+        return courses[offset : offset + limit], total
 
     def delete_course(self, course_id: str) -> bool:
         try:
@@ -426,18 +486,33 @@ class Database:
             row = connection.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
         return task_from_row(row) if row else None
 
-    def list_tasks(self, status: Optional[str] = None, limit: int = 50) -> List[TaskRecord]:
+    def list_tasks(
+        self, status: Optional[str] = None, limit: int = 50, offset: int = 0
+    ) -> List[TaskRecord]:
+        limit = max(1, int(limit))
+        offset = max(0, int(offset))
         with self.connect() as connection:
-            if status:
+            if status and status not in ("all", ""):
                 rows = connection.execute(
-                    "SELECT * FROM tasks WHERE status = ? ORDER BY created_at DESC LIMIT ?",
-                    (status, max(1, int(limit))),
+                    "SELECT * FROM tasks WHERE status = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                    (status, limit, offset),
                 ).fetchall()
             else:
                 rows = connection.execute(
-                    "SELECT * FROM tasks ORDER BY created_at DESC LIMIT ?", (max(1, int(limit)),)
+                    "SELECT * FROM tasks ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                    (limit, offset),
                 ).fetchall()
         return [task_from_row(row) for row in rows]
+
+    def count_tasks(self, status: Optional[str] = None) -> int:
+        with self.connect() as connection:
+            if status and status not in ("all", ""):
+                row = connection.execute(
+                    "SELECT COUNT(*) AS n FROM tasks WHERE status = ?", (status,)
+                ).fetchone()
+            else:
+                row = connection.execute("SELECT COUNT(*) AS n FROM tasks").fetchone()
+        return int(row["n"]) if row else 0
 
     def claim_next_task(self) -> Optional[TaskRecord]:
         try:

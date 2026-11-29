@@ -32,7 +32,13 @@ class QAService:
         self.db = db
         self.llm = llm
 
-    def answer(self, question: str, user_id: str = "", top_k: Optional[int] = None) -> QAAnswer:
+    def answer(
+        self,
+        question: str,
+        user_id: str = "",
+        top_k: Optional[int] = None,
+        use_llm: bool = True,
+    ) -> QAAnswer:
         question = (question or "").strip()
         if not question:
             return QAAnswer(text="请输入你想问的问题。")
@@ -45,6 +51,15 @@ class QAService:
             )
             self.db.log_qa(user_id, question, text, [])
             return QAAnswer(text=text, hits=[], cited_ids=[], used_llm=False)
+
+        if not use_llm:
+            answer = self._fallback_answer(question, hits)
+            reference = self._references(hits)
+            if reference:
+                answer = answer + "\n\n" + reference
+            cited = [hit.course.id for hit in hits]
+            self.db.log_qa(user_id, question, answer, cited)
+            return QAAnswer(text=answer, hits=hits, cited_ids=cited, used_llm=False)
 
         context = self._build_context(hits, max_chars=12000)
         messages = [

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Sequence
 
 from .bilibili import BilibiliClient, BilibiliRef, parse_bilibili_url
 from .config import Config
@@ -26,6 +26,7 @@ class IngestResult:
     courses: List[Course] = field(default_factory=list)
     errors: List[str] = field(default_factory=list)
     notes: List[str] = field(default_factory=list)
+    stopped: bool = False
 
     @property
     def ok(self) -> bool:
@@ -62,8 +63,10 @@ class IngestService:
         url: str,
         *,
         page: Optional[int] = None,
+        pages: Optional[Sequence[int]] = None,
         task_id: str = "",
         progress: Optional[ProgressCallback] = None,
+        stop_event=None,
     ) -> IngestResult:
         def report(stage: str, message: str) -> None:
             if progress:
@@ -80,13 +83,26 @@ class IngestService:
             ref.explicit_page = True
         report("meta", "获取视频元数据")
         meta = self.bilibili.fetch_meta(ref)
-        pages, select_note = self.bilibili.select_pages(meta, ref)
+        selected_pages, select_note = self.bilibili.select_pages(meta, ref)
+        if pages:
+            requested = []
+            for page_number in pages:
+                found = meta.page(int(page_number))
+                if not found:
+                    raise BiliKBError(f"找不到分 P：P{page_number}")
+                requested.append(found)
+            selected_pages = requested
         result = IngestResult(ref=ref, meta=meta)
         if select_note:
             result.notes.append(select_note)
             report("meta", select_note)
 
-        for page_info in pages:
+        for page_info in selected_pages:
+            if stop_event is not None and stop_event.is_set():
+                result.stopped = True
+                result.notes.append("已停止等待：后续分 P 未处理")
+                report("stopped", "已停止等待，后续分 P 未处理")
+                break
             try:
                 course = self._ingest_page(ref, meta, page_info, report)
                 result.courses.append(course)
