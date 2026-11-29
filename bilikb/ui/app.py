@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QFont, QIcon
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from ..config import ConfigError, load_config
@@ -27,6 +27,9 @@ def main(argv: list[str] | None = None) -> int:
     app.setStyle("Fusion")
     app.setFont(QFont("Microsoft YaHei UI", 10))
     app.setStyleSheet(LIGHT_QSS)
+    icon_path = Path(__file__).resolve().parents[2] / "assets" / "bilikb-icon.png"
+    if icon_path.exists():
+        app.setWindowIcon(QIcon(str(icon_path)))
 
     try:
         config = load_config(Path(args.config) if args.config else None)

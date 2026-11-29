@@ -21,6 +21,15 @@ cd "D:\DeepSeek工作区\BiliKB"
 .\.venv\Scripts\python.exe run_ui.py --config .\config.yaml
 ```
 
+桌面快捷方式：已创建 **`哔知库`**，目标为 `pythonw.exe + run_ui.py`，图标为 `assets/bilikb.ico`。
+丢失后可运行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\create_shortcut.ps1
+```
+
+![图标尺寸](../assets/icon-sizes.png)
+
 UI 与 CLI、微信端共享 `data/knowledge.db`，不复制数据、不单独建库。
 
 ---

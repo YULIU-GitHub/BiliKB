@@ -71,6 +71,7 @@ BiliKB/
 │  └─ ui/                  # PySide6 桌面界面（6 个页面 + 组件 + 线程）
 ├─ run_ui.py                # PC 端 UI 启动脚本
 ├─ 启动哔知库.bat            # 双击启动（pythonw，无控制台）
+├─ assets/                  # 品牌图标（PNG / 多尺寸 ICO）
 ├─ requirements-ui.txt      # PySide6 / markdown
 ├─ docs/
 │  ├─ DEMO.md
@@ -81,7 +82,9 @@ BiliKB/
 │  ├─ paraformer_smoke.py   # M2 真实联调
 │  ├─ bilibili_probe.py     # B站链路探测
 │  ├─ security_scan.py      # 凭证泄漏扫描
-│  └─ set_env.ps1           # 安全设置用户环境变量
+│  ├─ set_env.ps1           # 安全设置用户环境变量
+│  ├─ make_icon.py          # 生成品牌图标（Pillow，开发用）
+│  └─ create_shortcut.ps1   # 创建桌面快捷方式
 ├─ tests/                   # 109 项离线测试（含 UI 服务层/冒烟）
 ├─ data/                    # 数据库、音频、日志（已 gitignore）
 └─ AGENTS.md                # 给 DSH/微信会话的项目说明
@@ -337,6 +340,27 @@ cd "D:\DeepSeek工作区\BiliKB"
 
 装好依赖后也可以直接双击项目根目录的 **`启动哔知库.bat`**（用 `pythonw.exe` 启动，不弹 PowerShell 窗口）。
 
+**桌面快捷方式与图标**
+
+- 桌面已创建 **`哔知库`** 快捷方式，直接双击即可；
+- 图标文件：`assets/bilikb.ico`（16/24/32/48/64/128/256 多尺寸）、`assets/bilikb-icon.png`（1024px）；
+- 快捷方式目标：`.venv\Scripts\pythonw.exe`，参数：`"D:\DeepSeek工作区\BiliKB\run_ui.py"`，工作目录：项目根目录；
+- 如果桌面快捷方式丢失，重新运行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\create_shortcut.ps1
+# 可选：-Name "哔知库" -Desktop "C:\Users\...\Desktop"
+```
+
+- 重新生成图标（开发用，需要 Pillow）：
+
+```powershell
+.\.venv\Scripts\python.exe scripts\make_icon.py
+# 需要 Pillow：pip install -r requirements-dev.txt
+```
+
+图标同时作为 Qt 窗口/任务栏图标加载。
+
 界面包含六个页面：
 
 | 页面 | 功能 |
@@ -500,7 +524,7 @@ M2 真实联调可单独运行：
 - 异常信息统一 `REDACTOR.redact()`；
 - `requirements`/`config` 中无具体值；
 - `.gitignore` 覆盖 `data/`、`*.db`、`cookies.txt`、`.env`；
-- 本地 Git 仓库已初始化并提交 84 个受控文件；`git grep` 扫描不到 API Key 模式，`data/`、`cookies.txt`、`.venv` 均未被跟踪。
+- 本地 Git 仓库已初始化并提交 90 个受控文件；`git grep` 扫描不到 API Key 模式，`data/`、`cookies.txt`、`.venv` 均未被跟踪。
 
 ---
 
