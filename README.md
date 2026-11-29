@@ -70,6 +70,7 @@ BiliKB/
 │  ├─ ui_service.py        # UI 服务层 Facade
 │  └─ ui/                  # PySide6 桌面界面（6 个页面 + 组件 + 线程）
 ├─ run_ui.py                # PC 端 UI 启动脚本
+├─ 启动哔知库.bat            # 双击启动（pythonw，无控制台）
 ├─ requirements-ui.txt      # PySide6 / markdown
 ├─ docs/
 │  ├─ DEMO.md
@@ -333,6 +334,8 @@ cd "D:\DeepSeek工作区\BiliKB"
 # 或指定配置
 .\.venv\Scripts\python.exe run_ui.py --config .\config.yaml
 ```
+
+装好依赖后也可以直接双击项目根目录的 **`启动哔知库.bat`**（用 `pythonw.exe` 启动，不弹 PowerShell 窗口）。
 
 界面包含六个页面：
 

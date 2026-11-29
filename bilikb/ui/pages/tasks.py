@@ -260,6 +260,7 @@ class TasksPage(QWidget):
         self.status_combo.blockSignals(False)
         self.page = 1
         self.refresh()
+        self._start_poll()
         self._select_visible(task_id)
 
     def _select_visible(self, task_id: str) -> bool:
