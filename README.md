@@ -500,7 +500,7 @@ M2 真实联调可单独运行：
 - 异常信息统一 `REDACTOR.redact()`；
 - `requirements`/`config` 中无具体值；
 - `.gitignore` 覆盖 `data/`、`*.db`、`cookies.txt`、`.env`；
-- 本地 Git 仓库已初始化并提交 83 个受控文件；`git grep` 扫描不到 API Key 模式，`data/`、`cookies.txt`、`.venv` 均未被跟踪。
+- 本地 Git 仓库已初始化并提交 84 个受控文件；`git grep` 扫描不到 API Key 模式，`data/`、`cookies.txt`、`.venv` 均未被跟踪。
 
 ---
 
@@ -548,6 +548,9 @@ B 站字幕接口现在普遍要求登录。导出 `cookies.txt` 并配置 `bili
 
 **Q：`oss://` URL 会保存吗？**  
 不会。每次转写重新 getPolicy/上传，任务成功后立即下载结果并写 SQLite。
+
+**Q：双击 `启动哔知库.bat` 没反应？**<br>
+先在项目目录用控制台运行 `.\.venv\Scripts\python.exe run_ui.py`，可直接看到报错。若使用 `pythonw`，启动异常会写入 `data/ui-startup-error.log` 并弹出 Windows 错误框。常见原因：未安装 `requirements-ui.txt`、`.venv` 被移动/重建、项目路径变化。批处理已使用 CRLF 并通过 `.gitattributes` 固定，避免 `cmd.exe` 解析问题。
 
 **Q：微信没有收到主动通知？**  
 确认 DSH-IM 已添加投递目标、`DSH_IM_BOT_ID`/`DSH_IM_TARGET_ID` 已设置、DSH 在运行；用 `wechat-test` 排查。任务通知也写在 `data/notifications/outbox.jsonl`。

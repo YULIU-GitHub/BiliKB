@@ -1,11 +1,16 @@
 @echo off
-rem BiliKB PC 端 UI 启动器：双击即可，不弹出 PowerShell 窗口。
+setlocal
 cd /d "%~dp0"
-if exist ".venv\Scripts\pythonw.exe" (
-    start "" ".venv\Scripts\pythonw.exe" "run_ui.py"
-) else if exist ".venv\Scripts\python.exe" (
-    ".venv\Scripts\python.exe" "run_ui.py"
-) else (
-    echo 未找到 .venv，请先按 README 安装依赖。
-    pause
-)
+if exist ".venv\Scripts\pythonw.exe" goto run_ui
+if exist ".venv\Scripts\python.exe" goto run_console
+echo BiliKB: .venv not found. Run the installation steps in README.md first.
+pause
+exit /b 2
+
+:run_ui
+start "" ".venv\Scripts\pythonw.exe" "run_ui.py"
+exit /b 0
+
+:run_console
+".venv\Scripts\python.exe" "run_ui.py"
+exit /b %errorlevel%
