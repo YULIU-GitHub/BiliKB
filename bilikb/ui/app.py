@@ -24,11 +24,19 @@ def main(argv: list[str] | None = None) -> int:
     app = QApplication(sys.argv[:1])
     app.setApplicationName("BiliKB")
     app.setOrganizationName("BiliKB")
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            # 让任务栏把 BiliKB 当作独立应用，避免沿用 pythonw 的旧图标缓存。
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("BiliKB.Agent.Desktop")
+        except Exception:  # pragma: no cover - 非 Windows shell
+            pass
     app.setStyle("Fusion")
     app.setFont(QFont("Microsoft YaHei UI", 10))
     app.setStyleSheet(LIGHT_QSS)
     assets = Path(__file__).resolve().parents[2] / "assets"
-    for icon_name in ("shell32-document.ico", "shell32-document.png", "bilikb-icon.png"):
+    for icon_name in ("shell32-blocks.ico", "shell32-blocks.png", "bilikb-icon.png"):
         icon_path = assets / icon_name
         if icon_path.exists():
             app.setWindowIcon(QIcon(str(icon_path)))

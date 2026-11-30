@@ -348,8 +348,8 @@ cd "D:\DeepSeek工作区\BiliKB"
 **桌面快捷方式与图标**
 
 - 桌面已创建 **`哔知库`** 快捷方式，直接双击即可；
-- 快捷方式图标：**`%SystemRoot%\System32\SHELL32.dll` 索引 1**（带文字的文档图标）；
-- 窗口/任务栏图标：从该 DLL 提取的 `assets/shell32-document.ico` / `.png`；
+- 快捷方式图标：**`%SystemRoot%\System32\SHELL32.dll` 索引 80**（彩色积木图标）；
+- 窗口/任务栏图标：从该 DLL 提取的 `assets/shell32-blocks.ico` / `.png`；
 - 快捷方式目标：`.venv\Scripts\pythonw.exe`，参数：`"D:\DeepSeek工作区\BiliKB\run_ui.py"`，工作目录：项目根目录；
 - 如果桌面快捷方式丢失，重新运行：
 
@@ -358,10 +358,10 @@ powershell -ExecutionPolicy Bypass -File .\scripts\create_shortcut.ps1
 # 可选：-Name "哔知库" -Desktop "C:\Users\...\Desktop"
 ```
 
-- 如需换成 SHELL32.dll 的其他图标，修改 `scripts\create_shortcut.ps1` 里的 `$IconIndex`（例如 `0`、`1`、`43`），重新运行脚本；
+- 如需换成 SHELL32.dll 的其他图标，修改 `scripts\create_shortcut.ps1` 里的 `$IconIndex`（当前为 `80`，彩色积木），重新运行脚本；
 - 原品牌图标仍保留在 `assets/bilikb.ico` / `bilikb-icon.png`，可用 `python scripts\make_icon.py` 重新生成。
 
-图标同时作为 Qt 窗口/任务栏图标加载（使用从 SHELL32.dll 提取的 `shell32-document.ico`）。
+图标同时作为 Qt 窗口/任务栏图标加载（使用从 SHELL32.dll 提取的 `shell32-blocks.ico`），保证桌面快捷方式与任务栏图标一致。
 
 界面包含六个页面：
 

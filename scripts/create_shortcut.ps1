@@ -12,7 +12,7 @@ $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Pythonw = Join-Path $Root ".venv\Scripts\pythonw.exe"
 $RunUi = Join-Path $Root "run_ui.py"
 $Icon = Join-Path $env:SystemRoot "System32\SHELL32.dll"
-$IconIndex = 1
+$IconIndex = 80
 
 if (-not (Test-Path $Pythonw)) {
     throw "未找到 $Pythonw，请先在项目目录创建 .venv 并安装依赖。"

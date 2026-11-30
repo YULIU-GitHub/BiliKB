@@ -5,6 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QCloseEvent, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
+    QApplication,
     QButtonGroup,
     QFrame,
     QHBoxLayout,
@@ -45,6 +46,9 @@ class MainWindow(QMainWindow):
         self._close_when_idle = False
         self._force_close = False
         self.setWindowTitle("BiliKB · 哔知库")
+        application = QApplication.instance()
+        if application is not None:
+            self.setWindowIcon(application.windowIcon())
         self.resize(1360, 860)
         self.setMinimumSize(1180, 720)
 
