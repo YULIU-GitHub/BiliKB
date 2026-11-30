@@ -11,7 +11,8 @@ $ErrorActionPreference = "Stop"
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Pythonw = Join-Path $Root ".venv\Scripts\pythonw.exe"
 $RunUi = Join-Path $Root "run_ui.py"
-$Icon = Join-Path $Root "assets\bilikb.ico"
+$Icon = Join-Path $env:SystemRoot "System32\SHELL32.dll"
+$IconIndex = 1
 
 if (-not (Test-Path $Pythonw)) {
     throw "未找到 $Pythonw，请先在项目目录创建 .venv 并安装依赖。"
@@ -20,7 +21,7 @@ if (-not (Test-Path $RunUi)) {
     throw "未找到 $RunUi。"
 }
 if (-not (Test-Path $Icon)) {
-    throw "未找到图标 $Icon，可运行 python scripts/make_icon.py 生成。"
+    throw "未找到系统图标文件 $Icon。"
 }
 if ([string]::IsNullOrWhiteSpace($Desktop)) {
     $Desktop = [Environment]::GetFolderPath("Desktop")
@@ -35,7 +36,7 @@ $Shortcut = $Shell.CreateShortcut($ShortcutPath)
 $Shortcut.TargetPath = $Pythonw
 $Shortcut.Arguments = '"' + $RunUi + '"'
 $Shortcut.WorkingDirectory = $Root
-$Shortcut.IconLocation = $Icon + ",0"
+$Shortcut.IconLocation = "$Icon,$IconIndex"
 $Shortcut.Description = "BiliKB 哔知库 - 个人课程知识库"
 $Shortcut.WindowStyle = 1
 $Shortcut.Save()
@@ -49,4 +50,4 @@ try {
 Write-Host "已创建桌面快捷方式：$ShortcutPath"
 Write-Host "目标：$Pythonw"
 Write-Host "参数：$RunUi"
-Write-Host "图标：$Icon"
+Write-Host "图标：$Icon,$IconIndex"

@@ -73,7 +73,7 @@ BiliKB/
 │  └─ ui/                  # PySide6 桌面界面（6 个页面 + 组件 + 线程）
 ├─ run_ui.py                # PC 端 UI 启动脚本
 ├─ 启动哔知库.bat            # 双击启动（pythonw，无控制台）
-├─ assets/                  # 品牌图标（PNG / 多尺寸 ICO）
+├─ assets/                  # 系统图标提取件 + 原品牌图标
 ├─ requirements-ui.txt      # PySide6 / markdown
 ├─ docs/
 │  ├─ DEMO.md
@@ -348,7 +348,8 @@ cd "D:\DeepSeek工作区\BiliKB"
 **桌面快捷方式与图标**
 
 - 桌面已创建 **`哔知库`** 快捷方式，直接双击即可；
-- 图标文件：`assets/bilikb.ico`（16/24/32/48/64/128/256 多尺寸）、`assets/bilikb-icon.png`（1024px）；
+- 快捷方式图标：**`%SystemRoot%\System32\SHELL32.dll` 索引 1**（带文字的文档图标）；
+- 窗口/任务栏图标：从该 DLL 提取的 `assets/shell32-document.ico` / `.png`；
 - 快捷方式目标：`.venv\Scripts\pythonw.exe`，参数：`"D:\DeepSeek工作区\BiliKB\run_ui.py"`，工作目录：项目根目录；
 - 如果桌面快捷方式丢失，重新运行：
 
@@ -357,14 +358,10 @@ powershell -ExecutionPolicy Bypass -File .\scripts\create_shortcut.ps1
 # 可选：-Name "哔知库" -Desktop "C:\Users\...\Desktop"
 ```
 
-- 重新生成图标（开发用，需要 Pillow）：
+- 如需换成 SHELL32.dll 的其他图标，修改 `scripts\create_shortcut.ps1` 里的 `$IconIndex`（例如 `0`、`1`、`43`），重新运行脚本；
+- 原品牌图标仍保留在 `assets/bilikb.ico` / `bilikb-icon.png`，可用 `python scripts\make_icon.py` 重新生成。
 
-```powershell
-.\.venv\Scripts\python.exe scripts\make_icon.py
-# 需要 Pillow：pip install -r requirements-dev.txt
-```
-
-图标同时作为 Qt 窗口/任务栏图标加载。
+图标同时作为 Qt 窗口/任务栏图标加载（使用从 SHELL32.dll 提取的 `shell32-document.ico`）。
 
 界面包含六个页面：
 
@@ -529,7 +526,7 @@ M2 真实联调可单独运行：
 - 异常信息统一 `REDACTOR.redact()`；
 - `requirements`/`config` 中无具体值；
 - `.gitignore` 覆盖 `data/`、`*.db`、`cookies.txt`、`.env`；
-- 本地 Git 仓库已初始化并提交 90 个受控文件；`git grep` 扫描不到 API Key 模式，`data/`、`cookies.txt`、`.venv` 均未被跟踪。
+- 本地 Git 仓库已初始化并提交 92 个受控文件；`git grep` 扫描不到 API Key 模式，`data/`、`cookies.txt`、`.venv` 均未被跟踪。
 
 ---
 

@@ -21,14 +21,15 @@ cd "D:\DeepSeek工作区\BiliKB"
 .\.venv\Scripts\python.exe run_ui.py --config .\config.yaml
 ```
 
-桌面快捷方式：已创建 **`哔知库`**，目标为 `pythonw.exe + run_ui.py`，图标为 `assets/bilikb.ico`。
+桌面快捷方式：已创建 **`哔知库`**，目标为 `pythonw.exe + run_ui.py`，图标为 **`%SystemRoot%\System32\SHELL32.dll` 索引 1**。
+窗口/任务栏图标使用从该 DLL 提取的 `assets/shell32-document.ico`。
 丢失后可运行：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\create_shortcut.ps1
 ```
 
-![图标尺寸](../assets/icon-sizes.png)
+![SHELL32 文档图标](../assets/shell32-document.png)
 
 UI 与 CLI、微信端共享 `data/knowledge.db`，不复制数据、不单独建库。
 
